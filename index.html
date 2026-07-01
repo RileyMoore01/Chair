@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chair — Digital Guest Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum-950:#1E1418;
+    --plum-900:#271A20;
+    --plum-850:#2F2029;
+    --plum-800:#3A2A31;
+    --plum-700:#4B3742;
+    --bone:#EFE7DD;
+    --bone-dim:#B7A79A;
+    --bone-faint:#7E6E66;
+    --brass:#C79A5B;
+    --brass-bright:#DDB472;
+    --brass-soft:rgba(199,154,91,.14);
+    --rose:#C98A86;
+    --sage:#8FA987;
+    --radius:14px;
+    --shadow:0 18px 40px -20px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--plum-950);
+    color:var(--bone);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+    overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,textarea,select{font-family:inherit;font-size:15px}
+  ::selection{background:var(--brass);color:var(--plum-950)}
+
+  /* ---------- shell ---------- */
+  .app{display:grid;grid-template-columns:340px 1fr;height:100vh}
+
+  /* ---------- roster ---------- */
+  .roster{
+    background:var(--plum-900);
+    border-right:1px solid var(--plum-800);
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .brand{
+    padding:22px 24px 16px;
+    border-bottom:1px solid var(--plum-800);
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:26px;
+    letter-spacing:.5px;
+    display:flex;align-items:baseline;gap:9px;
+  }
+  .brand h1 .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--brass);display:inline-block;
+    transform:translateY(-2px);
+  }
+  .brand p{color:var(--bone-faint);font-size:12.5px;letter-spacing:.3px;margin-top:2px}
+  .brand-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .tool-btn{
+    width:42px;height:42px;flex:none;border-radius:12px;
+    border:1px solid var(--brass-soft);background:var(--brass-soft);color:var(--brass-bright);
+    display:grid;place-items:center;transition:.15s;
+  }
+  .tool-btn:hover{background:var(--brass);color:var(--plum-950);border-color:var(--brass)}
+
+  .search-wrap{padding:14px 16px 10px}
+  .search{
+    display:flex;align-items:center;gap:9px;
+    background:var(--plum-850);
+    border:1px solid var(--plum-800);
+    border-radius:10px;padding:9px 12px;
+    transition:border-color .15s;
+  }
+  .search:focus-within{border-color:var(--brass)}
+  .search svg{flex:none;opacity:.55}
+  .search input{
+    background:none;border:none;outline:none;color:var(--bone);
+    width:100%;font-size:14.5px;
+  }
+  .search input::placeholder{color:var(--bone-faint)}
+
+  .list{flex:1;overflow-y:auto;padding:4px 10px 16px}
+  .list::-webkit-scrollbar{width:8px}
+  .list::-webkit-scrollbar-thumb{background:var(--plum-800);border-radius:8px}
+
+  .client-row{
+    display:flex;align-items:center;gap:12px;
+    padding:11px 12px;border-radius:11px;
+    cursor:pointer;transition:background .12s;
+    border:1px solid transparent;
+  }
+  .client-row:hover{background:var(--plum-850)}
+  .client-row.active{background:var(--plum-850);border-color:var(--plum-700)}
+  .avatar{
+    width:38px;height:38px;border-radius:50%;flex:none;
+    display:grid;place-items:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:16px;
+    color:var(--plum-950);
+  }
+  .client-row .meta{min-width:0;flex:1}
+  .client-row .nm{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .client-row .sub{font-size:12px;color:var(--bone-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lvl-pill{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    color:var(--brass);border:1px solid var(--brass-soft);
+    background:var(--brass-soft);border-radius:20px;padding:2px 8px;flex:none;
+  }
+
+  .add-client{
+    margin:2px 10px 12px;
+    border:1px dashed var(--plum-700);
+    border-radius:11px;padding:11px;
+    color:var(--bone-dim);font-size:14px;font-weight:500;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:.14s;
+  }
+  .add-client:hover{border-color:var(--brass);color:var(--brass)}
+
+  /* ---------- detail ---------- */
+  .detail{overflow-y:auto;min-height:0;position:relative}
+  .detail::-webkit-scrollbar{width:10px}
+  .detail::-webkit-scrollbar-thumb{background:var(--plum-800);border-radius:8px}
+
+  .empty{
+    height:100%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+    color:var(--bone-faint);gap:14px;padding:40px;
+  }
+  .empty .big{
+    font-family:'Fraunces',serif;font-size:30px;color:var(--bone-dim);font-weight:500;
+    max-width:420px;line-height:1.25;
+  }
+  .empty p{max-width:380px;font-size:14.5px}
+
+  .head{
+    padding:34px 40px 26px;
+    border-bottom:1px solid var(--plum-800);
+    display:flex;gap:26px;align-items:flex-start;
+  }
+  .head .who{flex:1;min-width:0}
+  .head h2{font-family:'Fraunces',serif;font-weight:600;font-size:34px;letter-spacing:.3px}
+  .facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+  .fact{font-size:13px;color:var(--bone-dim)}
+  .fact b{color:var(--bone);font-weight:500}
+  .fact.alert b{color:var(--rose)}
+  .head-actions{display:flex;gap:8px;flex:none}
+  .icon-btn{
+    width:38px;height:38px;border-radius:10px;
+    border:1px solid var(--plum-800);background:var(--plum-850);
+    display:grid;place-items:center;transition:.14s;color:var(--bone-dim);
+  }
+  .icon-btn:hover{border-color:var(--brass);color:var(--brass)}
+
+  /* level scale signature */
+  .scale{flex:none;display:flex;gap:11px;align-items:stretch}
+  .scale .bar{
+    width:15px;border-radius:8px;overflow:hidden;
+    background:linear-gradient(to top,
+      #1a1210,#2b1d16,#3d2a1e,#573c28,#7a5636,
+      #9c7145,#bd9256,#d4b071,#e6cd97,#f2e3bf);
+    height:118px;position:relative;
+  }
+  .scale .marker{
+    position:absolute;left:-5px;right:-5px;height:3px;
+    background:var(--brass-bright);
+    box-shadow:0 0 0 2px var(--plum-950),0 0 10px 1px var(--brass);
+    border-radius:3px;
+  }
+  .scale .marker::after{
+    content:'';position:absolute;right:-9px;top:-3px;
+    border-left:8px solid var(--brass-bright);
+    border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;
+  }
+  .scale .ticks{display:flex;flex-direction:column;justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--bone-faint);padding:2px 0}
+  .scale-cap{writing-mode:vertical-rl;transform:rotate(180deg);
+    font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--bone-faint);align-self:center}
+
+  /* visits */
+  .visits{padding:26px 40px 60px;max-width:860px}
+  .visits-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .visits-head h3{font-family:'Fraunces',serif;font-weight:500;font-size:19px;color:var(--bone-dim)}
+  .btn{
+    background:var(--brass);color:var(--plum-950);font-weight:600;font-size:14px;
+    padding:10px 16px;border-radius:10px;display:inline-flex;align-items:center;gap:7px;
+    transition:.14s;
+  }
+  .btn:hover{background:var(--brass-bright)}
+  .btn.ghost{background:var(--plum-850);color:var(--bone);border:1px solid var(--plum-800)}
+  .btn.ghost:hover{border-color:var(--brass);background:var(--plum-850)}
+
+  .visit{
+    background:var(--plum-900);border:1px solid var(--plum-800);
+    border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;
+    position:relative;
+  }
+  .visit-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .vdate{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--bone-dim);letter-spacing:.5px}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{
+    font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+    padding:3px 9px;border-radius:20px;
+  }
+  .badge.color{background:rgba(199,154,91,.16);color:var(--brass-bright)}
+  .badge.extensions{background:rgba(201,138,134,.16);color:var(--rose)}
+  .badge.cut{background:rgba(143,169,135,.16);color:var(--sage)}
+  .badge.treatment{background:rgba(183,167,154,.16);color:var(--bone-dim)}
+  .visit .del{position:absolute;top:16px;right:16px;color:var(--bone-faint);opacity:0;transition:.14s}
+  .visit:hover .del{opacity:1}
+  .visit .del:hover{color:var(--rose)}
+
+  .block{margin-top:4px}
+  .block + .block{margin-top:16px;padding-top:16px;border-top:1px solid var(--plum-850)}
+  .block .label{
+    font-size:11px;text-transform:uppercase;letter-spacing:1.4px;
+    color:var(--bone-faint);margin-bottom:8px;font-weight:600;
+  }
+  .formula{
+    font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--bone);
+    background:var(--plum-850);border:1px solid var(--plum-800);border-left:3px solid var(--brass);
+    border-radius:8px;padding:12px 14px;white-space:pre-wrap;line-height:1.55;
+  }
+  .spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px 20px}
+  .spec .k{font-size:11px;color:var(--bone-faint);text-transform:uppercase;letter-spacing:.6px}
+  .spec .v{font-size:14.5px;font-weight:500;margin-top:1px}
+  .spec .v.mono{font-family:'IBM Plex Mono',monospace;font-size:13.5px}
+  .note-txt{font-size:14.5px;color:var(--bone-dim);white-space:pre-wrap}
+  .vphoto{margin-top:14px;border-radius:10px;overflow:hidden;border:1px solid var(--plum-800);max-width:260px}
+  .vphoto img{display:block;width:100%}
+
+  /* ---------- modal ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(10,6,9,.66);backdrop-filter:blur(3px);
+    display:none;align-items:flex-start;justify-content:center;z-index:50;
+    padding:40px 20px;overflow-y:auto;
+  }
+  .scrim.open{display:flex}
+  .modal{
+    background:var(--plum-900);border:1px solid var(--plum-800);
+    border-radius:18px;box-shadow:var(--shadow);
+    width:100%;max-width:560px;padding:28px 30px 26px;
+    animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{transform:translateY(10px) scale(.99);opacity:0}to{transform:none;opacity:1}}
+  .modal h3{font-family:'Fraunces',serif;font-weight:600;font-size:23px;margin-bottom:4px}
+  .modal .sub{color:var(--bone-faint);font-size:13.5px;margin-bottom:22px}
+
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;
+    color:var(--bone-dim);margin-bottom:6px;font-weight:600}
+  .field input[type=text],.field input[type=date],.field input[type=number],
+  .field textarea,.field select{
+    width:100%;background:var(--plum-850);border:1px solid var(--plum-800);
+    border-radius:9px;padding:10px 12px;color:var(--bone);outline:none;transition:border-color .14s;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--brass)}
+  .field textarea{resize:vertical;min-height:62px;line-height:1.5}
+  .field .mono{font-family:'IBM Plex Mono',monospace}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .hint{font-size:12px;color:var(--bone-faint);margin-top:5px}
+
+  .type-toggle{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    padding:8px 14px;border-radius:22px;border:1px solid var(--plum-700);
+    font-size:13.5px;font-weight:500;color:var(--bone-dim);transition:.13s;user-select:none;
+  }
+  .chip.on{background:var(--brass);color:var(--plum-950);border-color:var(--brass);font-weight:600}
+
+  .section-fold{display:none;margin-top:6px;padding-top:16px;border-top:1px solid var(--plum-850)}
+  .section-fold.show{display:block}
+  .fold-title{font-family:'Fraunces',serif;font-size:16px;color:var(--brass-bright);margin-bottom:12px}
+
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+
+  /* level reference in modal */
+  .lvlref{display:flex;gap:3px;margin-top:8px}
+  .lvlref button{
+    flex:1;height:34px;border-radius:6px;position:relative;
+    border:2px solid transparent;transition:.12s;
+  }
+  .lvlref button.sel{border-color:var(--brass-bright);transform:translateY(-2px)}
+  .lvlref button span{
+    position:absolute;bottom:-16px;left:0;right:0;text-align:center;
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--bone-faint);
+  }
+  .lvlref-wrap{margin-bottom:22px}
+
+  .photo-drop{
+    border:1px dashed var(--plum-700);border-radius:10px;padding:16px;text-align:center;
+    color:var(--bone-faint);font-size:13.5px;cursor:pointer;transition:.14s;
+  }
+  .photo-drop:hover{border-color:var(--brass);color:var(--brass)}
+  .photo-prev{position:relative;margin-top:10px;max-width:200px}
+  .photo-prev img{width:100%;border-radius:10px;display:block}
+  .photo-prev button{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);
+    width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center}
+
+  /* ---------- shade matcher ---------- */
+  .modal.wide{max-width:600px}
+  .match-guide{
+    background:var(--plum-850);border:1px solid var(--plum-800);border-radius:10px;
+    padding:11px 14px;font-size:13px;color:var(--bone-dim);margin-bottom:18px;display:flex;gap:10px;
+  }
+  .match-guide svg{flex:none;color:var(--brass);margin-top:1px}
+  .canvas-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--plum-800);background:#000;line-height:0}
+  #matchCanvas{max-width:100%;display:block;cursor:crosshair;touch-action:none}
+  .canvas-hint{
+    position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
+    background:rgba(20,12,16,.78);color:var(--bone);font-size:12.5px;font-weight:500;
+    padding:6px 13px;border-radius:20px;pointer-events:none;white-space:nowrap;
+  }
+  .sample-dot{position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid #fff;
+    box-shadow:0 0 0 2px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none;display:none}
+  .loupe{position:absolute;width:94px;height:94px;border-radius:50%;border:2px solid var(--brass-bright);
+    box-shadow:0 6px 18px rgba(0,0,0,.6);pointer-events:none;display:none;overflow:hidden;background:#000;z-index:3}
+  .loupe canvas{width:100%;height:100%}
+  .loupe .cross{position:absolute;inset:0;pointer-events:none}
+  .loupe .cross::before,.loupe .cross::after{content:'';position:absolute;background:rgba(255,255,255,.6)}
+  .loupe .cross::before{left:50%;top:38%;bottom:38%;width:1px;transform:translateX(-.5px)}
+  .loupe .cross::after{top:50%;left:38%;right:38%;height:1px;transform:translateY(-.5px)}
+
+  .sampled{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:14px;
+    background:var(--plum-850);border:1px solid var(--plum-800);border-radius:12px}
+  .sampled .swatch{width:52px;height:52px;border-radius:10px;flex:none;border:1px solid rgba(255,255,255,.14)}
+  .sampled .info{flex:1;min-width:0}
+  .sampled .info .t{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--bone-faint)}
+  .sampled .info .v{font-family:'IBM Plex Mono',monospace;font-size:14px;margin-top:2px}
+  .sampled .lvl{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--brass);
+    border:1px solid var(--brass-soft);background:var(--brass-soft);border-radius:20px;padding:3px 10px;flex:none}
+
+  .match-title{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--bone-faint);
+    font-weight:600;margin:20px 0 10px}
+  .match-list{display:flex;flex-direction:column;gap:8px}
+  .match-item{display:flex;align-items:center;gap:13px;padding:10px 12px;border-radius:11px;
+    background:var(--plum-850);border:1px solid var(--plum-800);transition:.13s}
+  .match-item:hover{border-color:var(--brass)}
+  .match-item .sw{width:40px;height:40px;border-radius:9px;flex:none;border:1px solid rgba(255,255,255,.14)}
+  .match-item .nm{flex:1;min-width:0}
+  .match-item .nm .a{font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .match-item .nm .code{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--bone-dim)}
+  .match-item .nm .dimtag{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--rose);
+    border:1px solid rgba(201,138,134,.3);border-radius:12px;padding:1px 6px}
+  .closeness{font-size:11px;font-weight:600;letter-spacing:.3px;padding:3px 9px;border-radius:20px;flex:none}
+  .closeness.strong{background:rgba(143,169,135,.18);color:var(--sage)}
+  .closeness.close{background:rgba(199,154,91,.18);color:var(--brass-bright)}
+  .closeness.range{background:rgba(183,167,154,.14);color:var(--bone-dim)}
+  .match-item .use{flex:none;font-size:12.5px;font-weight:600;color:var(--brass-bright);
+    border:1px solid var(--brass-soft);border-radius:8px;padding:6px 11px;transition:.13s}
+  .match-item .use:hover{background:var(--brass);color:var(--plum-950);border-color:var(--brass)}
+  .calib-note{font-size:12px;color:var(--bone-faint);margin-top:16px;line-height:1.5}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--brass);color:var(--plum-950);font-weight:600;font-size:14px;
+    padding:11px 20px;border-radius:30px;opacity:0;transition:.25s;z-index:80;pointer-events:none;
+    box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .mobile-back{display:none}
+
+  @media(max-width:760px){
+    .app{grid-template-columns:1fr}
+    .roster{display:flex}
+    .roster.hide-mobile{display:none}
+    .detail{display:none}
+    .detail.show-mobile{display:block}
+    .mobile-back{display:inline-flex;align-items:center;gap:6px;color:var(--brass);
+      font-size:14px;font-weight:600;padding:16px 20px 0}
+    .head{padding:14px 22px 22px;flex-direction:column-reverse;gap:18px}
+    .head .scale{flex-direction:row-reverse;align-self:flex-start}
+    .visits{padding:20px 22px 60px}
+    .head h2{font-size:28px}
+    .row2,.row3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ROSTER -->
+  <aside class="roster" id="roster">
+    <div class="brand">
+      <div class="brand-row">
+        <div>
+          <h1><span class="dot"></span>Chair</h1>
+          <p>Digital guest cards · behind the chair</p>
+        </div>
+        <button class="tool-btn" id="matchBtn" title="Match a Bellami shade">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S13 5 12 2C11 5 8 7.5 6 9.5S5 13 5 15a7 7 0 0 0 7 7Z"/><circle cx="12" cy="15" r="2.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" placeholder="Search clients…" autocomplete="off">
+      </div>
+    </div>
+    <button class="add-client" id="addClientBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      New client
+    </button>
+    <div class="list" id="clientList"></div>
+  </aside>
+
+  <!-- DETAIL -->
+  <main class="detail" id="detail">
+    <div class="empty" id="emptyState">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--plum-700)" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>
+      <div class="big">Every formula, every client, never on a lost index card.</div>
+      <p>Pick a client on the left, or add your first one to start building their card.</p>
+    </div>
+    <div id="clientView" style="display:none"></div>
+  </main>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="scrim" id="clientScrim">
+  <div class="modal">
+    <h3 id="clientModalTitle">New client</h3>
+    <div class="sub">The essentials you want on hand before they sit down.</div>
+    <div class="field">
+      <label>Name</label>
+      <input type="text" id="cName" placeholder="e.g. Dana Whitfield">
+    </div>
+    <div class="lvlref-wrap">
+      <label style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--bone-dim);margin-bottom:6px;font-weight:600">Natural level</label>
+      <div class="lvlref" id="lvlRef"></div>
+      <div class="hint" style="margin-top:20px">1 = black · 10 = lightest blonde. Tap to set their base.</div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Undertone / notes</label>
+        <input type="text" id="cTone" placeholder="e.g. warm, resistant grays">
+      </div>
+      <div class="field">
+        <label>Alerts (allergy, patch test)</label>
+        <input type="text" id="cAlert" placeholder="e.g. PPD sensitive">
+      </div>
+    </div>
+    <div class="field">
+      <label>General notes</label>
+      <textarea id="cNotes" placeholder="Lifestyle, maintenance schedule, preferences…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn" id="saveClient">Save client</button>
+    </div>
+  </div>
+</div>
+
+<!-- VISIT MODAL -->
+<div class="scrim" id="visitScrim">
+  <div class="modal">
+    <h3>New visit</h3>
+    <div class="sub" id="visitFor"></div>
+    <div class="field">
+      <label>What did you do?</label>
+      <div class="type-toggle" id="typeToggle">
+        <div class="chip" data-type="color">Color</div>
+        <div class="chip" data-type="extensions">Extensions</div>
+        <div class="chip" data-type="cut">Cut</div>
+        <div class="chip" data-type="treatment">Treatment</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="vDate">
+    </div>
+
+    <!-- COLOR -->
+    <div class="section-fold" data-fold="color">
+      <div class="fold-title">Color</div>
+      <div class="field">
+        <label>Formula</label>
+        <textarea id="vFormula" class="mono" placeholder="6N + 20g 7.43&#10;20 vol · roots 35 min, ends 10"></textarea>
+        <div class="hint">Write it exactly how you'd scribble it on a card.</div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Developer</label><input type="text" id="vDev" class="mono" placeholder="20 vol"></div>
+        <div class="field"><label>Process</label><input type="text" id="vProcess" class="mono" placeholder="35 min"></div>
+        <div class="field"><label>Toner</label><input type="text" id="vToner" class="mono" placeholder="T18 · 5 min"></div>
+      </div>
+    </div>
+
+    <!-- EXTENSIONS -->
+    <div class="section-fold" data-fold="extensions">
+      <div class="fold-title">Extensions</div>
+      <button type="button" class="btn ghost" id="findShadeBtn" style="width:100%;justify-content:center;margin-bottom:14px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S13 5 12 2C11 5 8 7.5 6 9.5S5 13 5 15a7 7 0 0 0 7 7Z"/><circle cx="12" cy="15" r="2.5"/></svg>
+        Match a Bellami shade from a photo
+      </button>
+      <div class="row2">
+        <div class="field"><label>Brand</label><input type="text" id="xBrand" placeholder="e.g. Bellami, Great Lengths"></div>
+        <div class="field">
+          <label>Method</label>
+          <select id="xMethod">
+            <option value="">—</option>
+            <option>Hand-tied wefts</option>
+            <option>Machine wefts</option>
+            <option>Tape-in</option>
+            <option>K-tip / keratin</option>
+            <option>I-tip / beaded</option>
+            <option>Clip-in</option>
+            <option>Halo</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Length (in)</label><input type="number" id="xLen" placeholder="20"></div>
+        <div class="field"><label>Weight / rows</label><input type="text" id="xWeight" placeholder="3 rows · 160g"></div>
+        <div class="field"><label>Shade code</label><input type="text" id="xShade" class="mono" placeholder="#4/6"></div>
+      </div>
+      <div class="field"><label>Match notes</label><input type="text" id="xNotes" placeholder="Rooted to base, blended toward ends"></div>
+    </div>
+
+    <!-- CUT -->
+    <div class="section-fold" data-fold="cut">
+      <div class="fold-title">Cut &amp; style</div>
+      <div class="field"><label>Notes</label><textarea id="vCut" placeholder="Long layers, face-framing, 2 in off length, chin-length shortest layer…"></textarea></div>
+    </div>
+
+    <!-- TREATMENT -->
+    <div class="section-fold" data-fold="treatment">
+      <div class="fold-title">Treatment</div>
+      <div class="field"><label>Notes</label><input type="text" id="vTreatment" placeholder="Olaplex 1&2 in color, K18 at bowl"></div>
+    </div>
+
+    <!-- PHOTO + GENERAL -->
+    <div class="field" style="margin-top:18px">
+      <label>Photo (optional)</label>
+      <div class="photo-drop" id="photoDrop">Tap to add a before/after — stored on this device</div>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <div class="photo-prev" id="photoPrev" style="display:none"><img id="photoImg"><button type="button" id="photoClear">✕</button></div>
+    </div>
+    <div class="field">
+      <label>Anything else</label>
+      <input type="text" id="vGeneral" placeholder="Charged $185 · rebook 8 wks">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn" id="saveVisit">Save visit</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHADE MATCH MODAL -->
+<div class="scrim" id="matchScrim">
+  <div class="modal wide">
+    <h3>Bellami shade match</h3>
+    <div class="sub" id="matchSub">Photograph the hair, tap the spot to match, get the closest shades.</div>
+    <div class="match-guide">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span>Best in indirect natural light — near a window, no direct sun, no filters. Shoot dry, mid-length hair against a plain background.</span>
+    </div>
+
+    <div id="matchStage1">
+      <div class="photo-drop" id="matchDrop" style="padding:34px 16px">Tap to take or upload a photo of the hair</div>
+      <input type="file" id="matchInput" accept="image/*" hidden>
+    </div>
+
+    <div id="matchStage2" style="display:none">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="matchCanvas"></canvas>
+        <div class="canvas-hint" id="canvasHint">Tap the hair to sample</div>
+        <div class="sample-dot" id="sampleDot"></div>
+        <div class="loupe" id="loupe"><canvas id="loupeCanvas" width="188" height="188"></canvas><div class="cross"></div></div>
+      </div>
+
+      <div class="sampled" id="sampledBox" style="display:none">
+        <div class="swatch" id="sampledSwatch"></div>
+        <div class="info">
+          <div class="t">Sampled color</div>
+          <div class="v" id="sampledHex">—</div>
+        </div>
+        <div class="lvl" id="sampledLevel">L—</div>
+      </div>
+
+      <div id="matchResults"></div>
+
+      <div class="modal-actions" style="justify-content:space-between">
+        <button class="btn ghost" id="matchRetake">Retake photo</button>
+        <button class="btn ghost" data-close>Done</button>
+      </div>
+      <div class="calib-note">Matches rank Bellami's shade family by color distance to your tap. Screen and camera color drift, so treat the top few as your shortlist to confirm against physical swatches. For balayage, sample the root and the ends separately.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- storage layer ---------------- */
+const LEVEL_COLORS=['#1a1210','#2b1d16','#3d2a1e','#573c28','#7a5636','#9c7145','#bd9256','#d4b071','#e6cd97','#f2e3bf'];
+const LEVEL_NAMES=['Black','Darkest brown','Dark brown','Medium brown','Light brown','Dark blonde','Blonde','Light blonde','Very light blonde','Lightest blonde'];
+
+const store={
+  async index(){
+    try{const r=await window.storage.get('client-index');return r?JSON.parse(r.value):[]}
+    catch(e){return []}
+  },
+  async saveIndex(idx){try{await window.storage.set('client-index',JSON.stringify(idx))}catch(e){console.error(e)}},
+  async client(id){
+    try{const r=await window.storage.get('client:'+id);return r?JSON.parse(r.value):null}
+    catch(e){return null}
+  },
+  async saveClient(c){
+    try{
+      await window.storage.set('client:'+c.id,JSON.stringify(c));
+      const idx=await this.index();
+      const entry={id:c.id,name:c.name,level:c.level,updated:Date.now()};
+      const i=idx.findIndex(x=>x.id===c.id);
+      if(i>=0)idx[i]=entry;else idx.push(entry);
+      await this.saveIndex(idx);
+    }catch(e){console.error(e)}
+  },
+  async removeClient(id){
+    try{await window.storage.delete('client:'+id);const idx=await this.index();await this.saveIndex(idx.filter(x=>x.id!==id))}
+    catch(e){console.error(e)}
+  }
+};
+
+/* ---------------- state ---------------- */
+let INDEX=[];let CURRENT=null;let editingClient=null;let pickedLevel=null;let visitTypes=new Set();let visitPhoto=null;let filter='';
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------------- toast ---------------- */
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1900)}
+
+/* ---------------- roster render ---------------- */
+function initials(n){return n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+function avatarColor(id){const h=[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%360;return`hsl(${h} 34% 62%)`}
+
+function renderRoster(){
+  const list=$('#clientList');
+  const items=INDEX
+    .filter(c=>c.name.toLowerCase().includes(filter))
+    .sort((a,b)=>b.updated-a.updated);
+  if(!items.length){
+    list.innerHTML=`<div style="padding:30px 16px;text-align:center;color:var(--bone-faint);font-size:13.5px">${filter?'No clients match.':'No clients yet — add your first above.'}</div>`;
+    return;
+  }
+  list.innerHTML=items.map(c=>`
+    <div class="client-row ${CURRENT&&CURRENT.id===c.id?'active':''}" data-id="${c.id}">
+      <div class="avatar" style="background:${avatarColor(c.id)}">${initials(c.name)}</div>
+      <div class="meta">
+        <div class="nm">${esc(c.name)}</div>
+        <div class="sub">${c.level?LEVEL_NAMES[c.level-1]:'Level not set'}</div>
+      </div>
+      ${c.level?`<div class="lvl-pill">L${c.level}</div>`:''}
+    </div>`).join('');
+  list.querySelectorAll('.client-row').forEach(el=>el.onclick=()=>openClient(el.dataset.id));
+}
+
+function esc(s){return(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+
+/* ---------------- client detail ---------------- */
+async function openClient(id){
+  const c=await store.client(id);
+  if(!c)return;
+  CURRENT=c;
+  $('#emptyState').style.display='none';
+  const v=$('#clientView');v.style.display='block';
+  $('#roster').classList.add('hide-mobile');
+  $('#detail').classList.add('show-mobile');
+
+  const facts=[];
+  if(c.tone)facts.push(`<div class="fact"><b>${esc(c.tone)}</b></div>`);
+  if(c.alert)facts.push(`<div class="fact alert">⚠ <b>${esc(c.alert)}</b></div>`);
+  if(c.notes)facts.push(`<div class="fact">${esc(c.notes)}</div>`);
+  const lvl=c.level||5;
+  const markerTop=(10-lvl)/9*100;
+
+  v.innerHTML=`
+    <div class="mobile-back" id="mback">‹ All clients</div>
+    <div class="head">
+      <div class="who">
+        <h2>${esc(c.name)}</h2>
+        <div class="facts">
+          <div class="fact">Natural <b>Level ${c.level||'—'}</b>${c.level?' · '+LEVEL_NAMES[c.level-1]:''}</div>
+          ${facts.join('')}
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" id="editClient" title="Edit client">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button class="icon-btn" id="delClient" title="Delete client">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        </button>
+      </div>
+      <div class="scale" title="Natural level ${c.level||'not set'}">
+        <div class="scale-cap">Level</div>
+        <div class="ticks"><span>10</span><span>8</span><span>6</span><span>4</span><span>2</span></div>
+        <div class="bar">${c.level?`<div class="marker" style="top:calc(${markerTop}% - 1.5px)"></div>`:''}</div>
+      </div>
+    </div>
+    <div class="visits">
+      <div class="visits-head">
+        <h3>${(c.visits||[]).length} visit${(c.visits||[]).length===1?'':'s'}</h3>
+        <button class="btn" id="addVisit">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          Add visit
+        </button>
+      </div>
+      <div id="visitList"></div>
+    </div>`;
+
+  renderVisits(c);
+  $('#editClient').onclick=()=>openClientModal(c);
+  $('#delClient').onclick=()=>confirmDelete(c);
+  $('#addVisit').onclick=()=>openVisitModal(c);
+  const mb=$('#mback');if(mb)mb.onclick=backToRoster;
+  renderRoster();
+}
+
+function backToRoster(){
+  $('#roster').classList.remove('hide-mobile');
+  $('#detail').classList.remove('show-mobile');
+}
+
+function renderVisits(c){
+  const vl=$('#visitList');
+  const visits=(c.visits||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!visits.length){
+    vl.innerHTML=`<div class="empty" style="height:auto;padding:40px 0"><p>No visits recorded yet. Add the first one and it'll be here next time she's in the chair.</p></div>`;
+    return;
+  }
+  vl.innerHTML=visits.map(v=>{
+    const badges=(v.types||[]).map(t=>`<span class="badge ${t}">${t}</span>`).join('');
+    let body='';
+    if(v.types.includes('color')&&(v.formula||v.dev||v.process||v.toner)){
+      let extra=[v.dev&&`Developer ${v.dev}`,v.process&&`Process ${v.process}`,v.toner&&`Toner ${v.toner}`].filter(Boolean).join('  ·  ');
+      body+=`<div class="block"><div class="label">Color formula</div>
+        ${v.formula?`<div class="formula">${esc(v.formula)}</div>`:''}
+        ${extra?`<div class="note-txt" style="margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:13px">${esc(extra)}</div>`:''}</div>`;
+    }
+    if(v.types.includes('extensions')){
+      const e=v.ext||{};
+      const rows=[['Brand',e.brand],['Method',e.method],['Length',e.len?e.len+' in':''],['Weight / rows',e.weight],['Shade',e.shade,true]]
+        .filter(r=>r[1]).map(r=>`<div class="spec"><div class="k">${r[0]}</div><div class="v ${r[2]?'mono':''}">${esc(r[1])}</div></div>`).join('');
+      if(rows||e.notes)body+=`<div class="block"><div class="label">Extensions</div><div class="spec-grid">${rows}</div>${e.notes?`<div class="note-txt" style="margin-top:10px">${esc(e.notes)}</div>`:''}</div>`;
+    }
+    if(v.types.includes('cut')&&v.cut){
+      body+=`<div class="block"><div class="label">Cut &amp; style</div><div class="note-txt">${esc(v.cut)}</div></div>`;
+    }
+    if(v.types.includes('treatment')&&v.treatment){
+      body+=`<div class="block"><div class="label">Treatment</div><div class="note-txt">${esc(v.treatment)}</div></div>`;
+    }
+    if(v.general)body+=`<div class="block"><div class="note-txt">${esc(v.general)}</div></div>`;
+    if(v.photo)body+=`<div class="vphoto"><img src="${v.photo}" alt="visit photo"></div>`;
+    return `<div class="visit" data-vid="${v.id}">
+      <button class="del" title="Delete visit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+      <div class="visit-top"><span class="vdate">${fmtDate(v.date)}</span><div class="badges">${badges}</div></div>
+      ${body||'<div class="note-txt" style="color:var(--bone-faint)">No details recorded.</div>'}
+    </div>`;
+  }).join('');
+  vl.querySelectorAll('.visit .del').forEach(b=>b.onclick=e=>{
+    const vid=e.currentTarget.closest('.visit').dataset.vid;deleteVisit(vid);
+  });
+}
+
+function fmtDate(d){
+  if(!d)return'Undated';
+  const dt=new Date(d+'T00:00:00');
+  return dt.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+}
+
+async function deleteVisit(vid){
+  CURRENT.visits=(CURRENT.visits||[]).filter(v=>v.id!==vid);
+  await store.saveClient(CURRENT);
+  renderVisits(CURRENT);
+  await refreshIndex();
+  toast('Visit removed');
+}
+
+/* ---------------- client modal ---------------- */
+function buildLevelRef(){
+  const ref=$('#lvlRef');
+  ref.innerHTML=LEVEL_COLORS.map((c,i)=>`<button type="button" data-lvl="${i+1}" style="background:${c}"><span>${i+1}</span></button>`).join('');
+  ref.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    pickedLevel=+b.dataset.lvl;
+    ref.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
+  });
+}
+function openClientModal(existing){
+  editingClient=existing||null;
+  pickedLevel=existing?existing.level:null;
+  $('#clientModalTitle').textContent=existing?'Edit client':'New client';
+  $('#cName').value=existing?existing.name:'';
+  $('#cTone').value=existing?(existing.tone||''):'';
+  $('#cAlert').value=existing?(existing.alert||''):'';
+  $('#cNotes').value=existing?(existing.notes||''):'';
+  $('#lvlRef').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.lvl===pickedLevel));
+  openScrim('#clientScrim');
+  setTimeout(()=>$('#cName').focus(),50);
+}
+async function saveClient(){
+  const name=$('#cName').value.trim();
+  if(!name){toast('Give her a name first');$('#cName').focus();return}
+  const c=editingClient||{id:uid(),visits:[]};
+  c.name=name;c.level=pickedLevel;c.tone=$('#cTone').value.trim();
+  c.alert=$('#cAlert').value.trim();c.notes=$('#cNotes').value.trim();
+  await store.saveClient(c);
+  await refreshIndex();
+  closeScrim();
+  toast(editingClient?'Client updated':'Client added');
+  openClient(c.id);
+}
+function confirmDelete(c){
+  if(confirm(`Delete ${c.name} and all their visits? This can't be undone.`)){
+    store.removeClient(c.id).then(async()=>{
+      CURRENT=null;await refreshIndex();
+      $('#clientView').style.display='none';$('#emptyState').style.display='flex';
+      backToRoster();toast('Client deleted');
+    });
+  }
+}
+
+/* ---------------- visit modal ---------------- */
+function openVisitModal(c){
+  visitTypes=new Set();visitPhoto=null;
+  $('#visitFor').textContent='For '+c.name;
+  $('#vDate').value=new Date().toISOString().slice(0,10);
+  ['vFormula','vDev','vProcess','vToner','xBrand','xLen','xWeight','xShade','xNotes','vCut','vTreatment','vGeneral'].forEach(id=>{const el=$('#'+id);if(el)el.value=''});
+  $('#xMethod').value='';
+  $('#typeToggle').querySelectorAll('.chip').forEach(ch=>ch.classList.remove('on'));
+  document.querySelectorAll('.section-fold').forEach(f=>f.classList.remove('show'));
+  $('#photoPrev').style.display='none';$('#photoDrop').style.display='block';
+  openScrim('#visitScrim');
+}
+function toggleType(t,el){
+  if(visitTypes.has(t)){visitTypes.delete(t);el.classList.remove('on')}
+  else{visitTypes.add(t);el.classList.add('on')}
+  document.querySelector(`.section-fold[data-fold="${t}"]`).classList.toggle('show',visitTypes.has(t));
+}
+async function saveVisit(){
+  if(!visitTypes.size){toast('Pick at least one service');return}
+  const v={
+    id:uid(),
+    date:$('#vDate').value,
+    types:[...visitTypes],
+    formula:$('#vFormula').value.trim(),
+    dev:$('#vDev').value.trim(),
+    process:$('#vProcess').value.trim(),
+    toner:$('#vToner').value.trim(),
+    ext:{
+      brand:$('#xBrand').value.trim(),method:$('#xMethod').value,
+      len:$('#xLen').value.trim(),weight:$('#xWeight').value.trim(),
+      shade:$('#xShade').value.trim(),notes:$('#xNotes').value.trim()
+    },
+    cut:$('#vCut').value.trim(),
+    treatment:$('#vTreatment').value.trim(),
+    general:$('#vGeneral').value.trim(),
+    photo:visitPhoto
+  };
+  CURRENT.visits=CURRENT.visits||[];CURRENT.visits.push(v);
+  await store.saveClient(CURRENT);
+  await refreshIndex();
+  closeScrim();
+  renderVisits(CURRENT);
+  // refresh header count
+  openClient(CURRENT.id);
+  toast('Visit saved');
+}
+
+/* ---------------- photo (downscaled) ---------------- */
+function handlePhoto(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=680;let{width:w,height:h}=img;
+      if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      visitPhoto=cv.toDataURL('image/jpeg',0.62);
+      $('#photoImg').src=visitPhoto;
+      $('#photoPrev').style.display='block';$('#photoDrop').style.display='none';
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------------- modal plumbing ---------------- */
+function openScrim(sel){document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('open'));$(sel).classList.add('open')}
+function closeScrim(){
+  const matchOpen=document.querySelector('#matchScrim').classList.contains('open');
+  document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('open'));
+  if(matchOpen&&typeof matchMode!=='undefined'&&matchMode==='visit'){
+    document.querySelector('#visitScrim').classList.add('open');matchMode='standalone';
+  }
+}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeScrim);
+document.querySelectorAll('.scrim').forEach(s=>s.onclick=e=>{if(e.target===s)closeScrim()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeScrim()});
+
+/* ---------------- wire up ---------------- */
+async function refreshIndex(){INDEX=await store.index();renderRoster()}
+
+$('#addClientBtn').onclick=()=>openClientModal(null);
+$('#saveClient').onclick=saveClient;
+$('#cName').addEventListener('keydown',e=>{if(e.key==='Enter')saveClient()});
+$('#saveVisit').onclick=saveVisit;
+$('#search').oninput=e=>{filter=e.target.value.toLowerCase().trim();renderRoster()};
+$('#typeToggle').querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>toggleType(ch.dataset.type,ch));
+$('#photoDrop').onclick=()=>$('#photoInput').click();
+$('#photoInput').onchange=e=>handlePhoto(e.target.files[0]);
+$('#photoClear').onclick=()=>{visitPhoto=null;$('#photoPrev').style.display='none';$('#photoDrop').style.display='block';$('#photoInput').value=''};
+
+/* ---------------- Bellami shade matcher ---------------- */
+/* Representative hex per shade — approximations of physical swatches in neutral light.
+   Treat as a calibration table: photograph real swatches and adjust hex to tune. */
+const BELLAMI_SHADES=[
+  {name:'Jet Black',code:'#1',hex:'#1b1613',level:1,tone:'neutral'},
+  {name:'Off Black',code:'#1B',hex:'#241d19',level:2,tone:'neutral'},
+  {name:'Mochachino Brown',code:'#1C',hex:'#3b2b22',level:3,tone:'warm'},
+  {name:'Dark Brown',code:'#2',hex:'#34251b',level:3,tone:'neutral'},
+  {name:'Walnut Brown',code:'#3',hex:'#4a3627',level:4,tone:'neutral'},
+  {name:'Chocolate Brown',code:'#4',hex:'#553b2a',level:4,tone:'warm'},
+  {name:'Chestnut Brown',code:'#6',hex:'#6b4a31',level:5,tone:'warm'},
+  {name:'Almond Brown',code:'#8',hex:'#7d5c3e',level:6,tone:'neutral'},
+  {name:'Ash Brown',code:'#8A',hex:'#6f5a48',level:6,tone:'cool'},
+  {name:'Dirty Blonde',code:'#18',hex:'#98784e',level:7,tone:'neutral'},
+  {name:'Strawberry Blonde',code:'#27',hex:'#a97240',level:7,tone:'warm'},
+  {name:'Butter Blonde',code:'#24',hex:'#c8a060',level:8,tone:'warm'},
+  {name:'Beach Blonde',code:'#613',hex:'#d9bd81',level:9,tone:'warm'},
+  {name:'Ash Blonde',code:'#60A',hex:'#c9bfa2',level:9,tone:'cool'},
+  {name:'Platinum Blonde',code:'#60',hex:'#e7ddc2',level:10,tone:'cool'},
+  {name:'Auburn',code:'#30',hex:'#6f3c29',level:5,tone:'red'},
+  {name:'Copper',code:'#130',hex:'#9d4c2b',level:6,tone:'red'},
+  {name:'Burgundy',code:'#99J',hex:'#4b2026',level:3,tone:'red'},
+  {name:'Off Black Balayage',code:'#1B/18/60',hex:'#4a4238',level:6,tone:'cool',dim:true},
+  {name:'Mochachino Balayage',code:'#1C/60',hex:'#6e5842',level:6,tone:'warm',dim:true},
+  {name:'Chestnut / Beach Balayage',code:'#6/613',hex:'#8f6f47',level:7,tone:'warm',dim:true},
+  {name:'Dark Brown Rooted Ash',code:'#2/8/60',hex:'#6a5946',level:6,tone:'cool',dim:true},
+  {name:'Bronde Balayage',code:'#4/27/6',hex:'#7a5638',level:6,tone:'warm',dim:true}
+];
+
+/* color math: sRGB -> Lab, CIE76 deltaE */
+function hexToRgb(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function rgbToLab(r,g,b){
+  [r,g,b]=[r,g,b].map(v=>{v/=255;return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92});
+  let x=(r*0.4124+g*0.3576+b*0.1805)/0.95047;
+  let y=(r*0.2126+g*0.7152+b*0.0722)/1.0;
+  let z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;
+  [x,y,z]=[x,y,z].map(v=>v>0.008856?Math.cbrt(v):(7.787*v)+16/116);
+  return[(116*y)-16,500*(x-y),200*(y-z)];
+}
+function deltaE(l1,l2){return Math.sqrt(Math.pow(l1[0]-l2[0],2)+Math.pow(l1[1]-l2[1],2)+Math.pow(l1[2]-l2[2],2))}
+const SHADE_LAB=BELLAMI_SHADES.map(s=>({...s,lab:rgbToLab(...hexToRgb(s.hex))}));
+const LEVEL_LAB=LEVEL_COLORS.map(c=>rgbToLab(...hexToRgb(c)));
+
+function estimateLevel(lab){
+  let best=1,bd=1e9;
+  LEVEL_LAB.forEach((ll,i)=>{const d=Math.abs(ll[0]-lab[0]);if(d<bd){bd=d;best=i+1}});
+  return best;
+}
+function closenessClass(d){return d<=9?'strong':d<=18?'close':'range'}
+function closenessLabel(d){return d<=9?'Strong match':d<=18?'Close':'In range'}
+
+/* matcher state */
+let matchMode='standalone';let matchImg=null;
+const mCanvas=$('#matchCanvas');const mCtx=mCanvas.getContext('2d',{willReadFrequently:true});
+
+function openMatcher(mode){
+  matchMode=mode||'standalone';matchImg=null;
+  $('#matchSub').textContent=matchMode==='visit'
+    ?'Tap the hair to match — the shade drops into this visit.'
+    :'Photograph the hair, tap the spot to match, get the closest shades.';
+  $('#matchStage1').style.display='block';
+  $('#matchStage2').style.display='none';
+  $('#sampledBox').style.display='none';
+  $('#matchResults').innerHTML='';
+  $('#sampleDot').style.display='none';
+  openScrim('#matchScrim');
+}
+
+function loadMatchPhoto(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=900;let w=img.width,h=img.height;
+      if(w>h&&w>max){h=h*max/w;w=max}else if(h>max){w=w*max/h;h=max}
+      mCanvas.width=w;mCanvas.height=h;
+      mCtx.drawImage(img,0,0,w,h);
+      matchImg=true;
+      $('#matchStage1').style.display='none';
+      $('#matchStage2').style.display='block';
+      $('#sampledBox').style.display='none';
+      $('#matchResults').innerHTML='';
+      $('#sampleDot').style.display='none';
+      $('#canvasHint').style.display='block';
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function canvasCoords(ev){
+  const rect=mCanvas.getBoundingClientRect();
+  const cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
+  const cy=(ev.touches?ev.touches[0].clientY:ev.clientY);
+  return{
+    x:(cx-rect.left)*(mCanvas.width/rect.width),
+    y:(cy-rect.top)*(mCanvas.height/rect.height),
+    rectX:cx-rect.left,rectY:cy-rect.top,rect
+  };
+}
+
+function sampleAt(px,py){
+  const r=5;const x0=Math.max(0,Math.round(px)-r),y0=Math.max(0,Math.round(py)-r);
+  const w=Math.min(r*2,mCanvas.width-x0),h=Math.min(r*2,mCanvas.height-y0);
+  if(w<=0||h<=0)return null;
+  const d=mCtx.getImageData(x0,y0,w,h).data;
+  let R=0,G=0,B=0,n=0;
+  for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++}
+  return[Math.round(R/n),Math.round(G/n),Math.round(B/n)];
+}
+
+function doSample(ev){
+  if(!matchImg)return;
+  const c=canvasCoords(ev);
+  const rgb=sampleAt(c.x,c.y);
+  if(!rgb)return;
+  const hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+  const lab=rgbToLab(...rgb);
+  // marker
+  const dot=$('#sampleDot');
+  dot.style.display='block';dot.style.left=c.rectX+'px';dot.style.top=c.rectY+'px';
+  dot.style.background=hex;
+  $('#canvasHint').style.display='none';
+  // sampled box
+  $('#sampledBox').style.display='flex';
+  $('#sampledSwatch').style.background=hex;
+  $('#sampledHex').textContent=hex.toUpperCase()+'  ·  rgb('+rgb.join(', ')+')';
+  $('#sampledLevel').textContent='L'+estimateLevel(lab);
+  // rank
+  const ranked=SHADE_LAB.map(s=>({...s,d:deltaE(lab,s.lab)})).sort((a,b)=>a.d-b.d).slice(0,6);
+  renderMatches(ranked);
+}
+
+function renderMatches(ranked){
+  $('#matchResults').innerHTML=`<div class="match-title">Closest Bellami shades</div>
+    <div class="match-list">${ranked.map(s=>`
+      <div class="match-item">
+        <div class="sw" style="background:${s.hex}"></div>
+        <div class="nm">
+          <div class="a">${esc(s.name)} ${s.dim?'<span class="dimtag">dimensional</span>':''}</div>
+          <div class="code">${esc(s.code)} · Level ${s.level}${s.tone!=='neutral'?' · '+s.tone:''}</div>
+        </div>
+        <span class="closeness ${closenessClass(s.d)}">${closenessLabel(s.d)}</span>
+        <button class="use" data-code="${esc(s.code)}" data-name="${esc(s.name)}">${matchMode==='visit'?'Use':'Copy'}</button>
+      </div>`).join('')}</div>`;
+  $('#matchResults').querySelectorAll('.use').forEach(b=>b.onclick=()=>pickShade(b.dataset.code,b.dataset.name));
+}
+
+function pickShade(code,name){
+  if(matchMode==='visit'){
+    $('#xBrand').value='Bellami';
+    $('#xShade').value=code;
+    if(!$('#xNotes').value)$('#xNotes').value=name;
+    openScrim('#visitScrim');
+    matchMode='standalone';
+    toast('Shade added: '+code);
+  }else{
+    const txt='Bellami '+code+' — '+name;
+    if(navigator.clipboard){navigator.clipboard.writeText(txt).catch(()=>{})}
+    toast('Copied: '+code);
+  }
+}
+
+/* loupe magnifier (desktop hover) */
+const loupe=$('#loupe');const lCtx=$('#loupeCanvas').getContext('2d');
+function moveLoupe(ev){
+  if(!matchImg||ev.pointerType==='touch')return;
+  const c=canvasCoords(ev);
+  loupe.style.display='block';
+  loupe.style.left=(c.rectX-47)+'px';
+  loupe.style.top=(c.rectY-104)+'px';
+  const src=30;
+  lCtx.imageSmoothingEnabled=false;
+  lCtx.clearRect(0,0,188,188);
+  lCtx.drawImage(mCanvas,c.x-src/2,c.y-src/2,src,src,0,0,188,188);
+}
+mCanvas.addEventListener('pointermove',moveLoupe);
+mCanvas.addEventListener('pointerleave',()=>loupe.style.display='none');
+mCanvas.addEventListener('pointerdown',e=>{e.preventDefault();doSample(e);loupe.style.display='none'});
+
+/* matcher wiring */
+$('#matchBtn').onclick=()=>openMatcher('standalone');
+$('#findShadeBtn').onclick=()=>openMatcher('visit');
+$('#matchDrop').onclick=()=>$('#matchInput').click();
+$('#matchInput').onchange=e=>loadMatchPhoto(e.target.files[0]);
+$('#matchRetake').onclick=()=>{matchImg=null;$('#matchStage1').style.display='block';$('#matchStage2').style.display='none';$('#matchInput').value=''};
+
+/* ---------------- boot ---------------- */
+buildLevelRef();
+(async function boot(){
+  INDEX=await store.index();
+  if(!INDEX.length){await seed();INDEX=await store.index()}
+  renderRoster();
+})();
+
+/* one sample card so it isn't empty on first open */
+async function seed(){
+  const c={
+    id:uid(),name:'Sample — Dana W.',level:6,tone:'Warm, some resistant grays at temple',
+    alert:'',notes:'Rebooks every 7 weeks. Prefers lived-in blonde, low maintenance.',
+    visits:[
+      {id:uid(),date:new Date(Date.now()-86400000*5).toISOString().slice(0,10),types:['color','cut'],
+       formula:'Base: 6N + 7.43 (2:1)\nBabylights: 9V lightener + 20 vol\nGloss: T14 + T18 (3:1)',
+       dev:'20 vol',process:'Foils 40 min · gloss 8 min',toner:'T14/T18',
+       ext:{},cut:'Long layers, face-frame to collarbone, dusted ends ~1 in',treatment:'K18 at bowl',
+       general:'$210 · loved the rooty blonde',photo:null},
+      {id:uid(),date:new Date(Date.now()-86400000*54).toISOString().slice(0,10),types:['extensions'],
+       formula:'',dev:'',process:'',toner:'',
+       ext:{brand:'Bellami',method:'Hand-tied wefts',len:'20',weight:'3 rows · 150g',shade:'#4/6 rooted',notes:'Custom-toned wefts one shade cooler to match ends'},
+       cut:'',treatment:'',general:'Install + blend cut $650',photo:null}
+    ]
+  };
+  await store.saveClient(c);
+}
+</script>
+</body>
+</html>
