@@ -351,6 +351,9 @@
   .match-item .nm .code{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--bone-dim)}
   .match-item .nm .dimtag{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--rose);
     border:1px solid rgba(201,138,134,.3);border-radius:12px;padding:1px 6px}
+  .bellami-link{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:500;
+    color:var(--brass-bright);text-decoration:none;border-bottom:1px solid var(--brass-soft)}
+  .bellami-link:hover{border-bottom-color:var(--brass-bright)}
   .closeness{font-size:11px;font-weight:600;letter-spacing:.3px;padding:3px 9px;border-radius:20px;flex:none}
   .closeness.strong{background:rgba(143,169,135,.18);color:var(--sage)}
   .closeness.close{background:rgba(199,154,91,.18);color:var(--brass-bright)}
@@ -599,7 +602,7 @@
 
     <div class="cal-row">
       <span class="cal-badge" id="calBadge">Using default swatches</span>
-      <button class="btn ghost" id="openCalib" style="padding:7px 12px;font-size:13px">⚙ Calibrate for my light</button>
+      <button class="btn ghost" id="openCalib" style="padding:7px 12px;font-size:13px">⚙ Fine-tune colors</button>
     </div>
 
     <div id="matchStage1">
@@ -638,15 +641,15 @@
 <!-- CALIBRATION MODAL -->
 <div class="scrim" id="calibScrim">
   <div class="modal wide">
-    <h3>Calibrate swatches</h3>
-    <div class="sub">Photograph your Bellami swatch ring in the light you actually work in, then tap each swatch. Your readings replace the defaults so matches reflect your camera and your lighting.</div>
+    <h3>Fine-tune shade colors</h3>
+    <div class="sub">Optional. The matcher already has Bellami's shades built in. If you have real Bellami hair on hand — wefts, or a client's current extensions — you can photograph it and tap each shade to tune the colors to your own camera and lighting. No swatch ring needed; skip this entirely and the built-in colors still work.</div>
     <div class="match-guide">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      <span>Fan the ring flat under even, indirect daylight. Fill the frame with the swatches and keep them in focus — the closer and sharper, the better the readings.</span>
+      <span>Lay the hair flat under even, indirect daylight, fill the frame, keep it sharp. Only the shades you tap get overridden — skip anything you don't have.</span>
     </div>
 
     <div id="calibStage1">
-      <div class="photo-drop" id="calibDrop" style="padding:34px 16px">Tap to photograph your swatch ring</div>
+      <div class="photo-drop" id="calibDrop" style="padding:34px 16px">Tap to photograph the Bellami hair you have</div>
       <input type="file" id="calibInput" accept="image/*" hidden>
     </div>
 
@@ -1178,6 +1181,7 @@ function renderMatches(ranked){
         <div class="nm">
           <div class="a">${esc(s.name)} ${s.dim?'<span class="dimtag">dimensional</span>':''}</div>
           <div class="code">${esc(s.code)} · Level ${s.level}${s.tone!=='neutral'?' · '+s.tone:''}</div>
+          <a class="bellami-link" href="https://www.bellamihair.com/search?q=${encodeURIComponent(s.name)}" target="_blank" rel="noopener">Find on Bellami ↗</a>
         </div>
         <span class="closeness ${closenessClass(s.d)}">${closenessLabel(s.d)}</span>
         <button class="use" data-code="${esc(s.code)}" data-name="${esc(s.name)}">${matchMode==='visit'?'Use':'Copy'}</button>
